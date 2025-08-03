@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Admin - Rental PS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .btn-logout {
+      position: absolute;
+      top: 12px;
+      right: 20px;
+    }
+  </style>
+</head>
+<script>
+  // Inisialisasi total unit jika belum ada
+  if (!localStorage.getItem("units")) {
+    localStorage.setItem("units", JSON.stringify({
+      ps3: { total: 5 },
+      ps4: { total: 7 },
+      ps5: { total: 4 }
+    }));
+  }
+
+  function getTodayDate() {
+    const now = new Date();
+    return now.toISOString().split("T")[0]; // format YYYY-MM-DD
+  }
+
+  function hitungDisewaDanTampilkan() {
+    const unitData = JSON.parse(localStorage.getItem("units"));
+    const bookings = JSON.parse(localStorage.getItem("bookingDataList") || "[]");
+    const hariIni = getTodayDate();
+
+    const disewaCount = { ps3: 0, ps4: 0, ps5: 0 };
+
+    bookings.forEach(b => {
+      if (b.date === hariIni) {
+        const type = b.type.toLowerCase();
+        if (disewaCount[type] !== undefined) {
+          disewaCount[type]++;
+        }
+      }
+    });
+
+    ["ps3", "ps4", "ps5"].forEach(id => {
+      const total = unitData[id].total;
+      const disewa = disewaCount[id];
+      const tersedia = total - disewa;
+
+      document.getElementById(`total-${id}`).textContent = total;
+      document.getElementById(`sewa-${id}`).textContent = disewa;
+      document.getElementById(`sisa-${id}`).textContent = tersedia;
+    });
+  }
+
+  function ubahUnit(consoleId, delta) {
+    const unitData = JSON.parse(localStorage.getItem("units"));
+    if (!unitData[consoleId]) return;
+
+    const newTotal = unitData[consoleId].total + delta;
+    if (newTotal < 0) return;
+
+    unitData[consoleId].total = newTotal;
+    localStorage.setItem("units", JSON.stringify(unitData));
+    hitungDisewaDanTampilkan();
+  }
+
+  function simpanUnit(consoleId) {
+    alert("Data sudah diperbarui dan disimpan!");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    hitungDisewaDanTampilkan();
+  });
+</script>
+
+
+<body>
+
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1">GOKILZONE - Dashboard Admin</span>
+      <button onclick="logout()" class="btn btn-outline-light btn-sm btn-logout">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <h2 class="text-center mb-4">Dashboard Admin</h2>
+
+    <!-- Ringkasan -->
+    <div class="row text-white" id="summary"></div>
+
+    <!-- Daftar Booking -->
+    <h4 class="mt-5">Daftar Booking Hari Ini</h4>
+    <div class="row mb-3">
+      <div class="col-md-4">
+        <input type="text" id="searchNama" class="form-control" placeholder="Cari Nama...">
+      </div>
+      <div class="col-md-3">
+        <select id="filterJenis" class="form-control">
+          <option value="">Semua Jenis PS</option>
+          <option value="PS3">PS3</option>
+          <option value="PS4">PS4</option>
+          <option value="PS5">PS5</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <input type="date" id="filterTanggal" class="form-control">
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-outline-primary w-100" onclick="window.print()">Cetak</button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-striped table-bordered" id="bookingTable">
+        <thead class="table-light">
+          <tr>
+            <th>Nama</th>
+            <th>No HP</th>
+            <th>Tanggal</th>
+            <th>Jenis PS</th>
+            <th>Jam Mulai</th>
+            <th>Jam Akhir</th>
+            <th>Durasi</th>
+            <th>Total Harga</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="bookingBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Kelola Unit PS -->
+    <h4 class="mt-5">Kelola Unit PS</h4>
+    <div class="table-responsive">
+      <table class="table table-striped table-bordered" id="unitTable">
+        <thead class="table-light">
+          <tr>
+            <th>Jenis PS</th>
+            <th>Total Unit</th>
+            <th>Disewa</th>
+            <th>Tersedia</th>
+            <th>Kelola</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>PS3</td>
+            <td><span id="total-ps3">0</span></td>
+            <td><span id="sewa-ps3">0</span></td>
+            <td><span id="sisa-ps3">0</span></td>
+            <td>
+              <button class="btn btn-sm btn-outline-primary" onclick="ubahUnit('ps3', 1)">+</button>
+              <button class="btn btn-sm btn-outline-warning" onclick="ubahUnit('ps3', -1)">-</button>
+              <button class="btn btn-sm btn-outline-success" onclick="simpanUnit('ps3')">Update</button>
+            </td>
+          </tr>
+          <tr>
+            <td>PS4</td>
+            <td><span id="total-ps4">0</span></td>
+            <td><span id="sewa-ps4">0</span></td>
+            <td><span id="sisa-ps4">0</span></td>
+            <td>
+              <button class="btn btn-sm btn-outline-primary" onclick="ubahUnit('ps4', 1)">+</button>
+              <button class="btn btn-sm btn-outline-warning" onclick="ubahUnit('ps4', -1)">-</button>
+              <button class="btn btn-sm btn-outline-success" onclick="simpanUnit('ps4')">Update</button>
+            </td>
+          </tr>
+          <tr>
+            <td>PS5</td>
+            <td><span id="total-ps5">0</span></td>
+            <td><span id="sewa-ps5">0</span></td>
+            <td><span id="sisa-ps5">0</span></td>
+            <td>
+              <button class="btn btn-sm btn-outline-primary" onclick="ubahUnit('ps5', 1)">+</button>
+              <button class="btn btn-sm btn-outline-warning" onclick="ubahUnit('ps5', -1)">-</button>
+              <button class="btn btn-sm btn-outline-success" onclick="simpanUnit('ps5')">Update</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Grafik Pendapatan -->
+    <h4 class="mt-5">Grafik Pendapatan Harian</h4>
+    <canvas id="chartPendapatan" height="100" class="mb-5"></canvas>
+
+    <!-- Grafik Frekuensi -->
+    <h4 class="mt-5">Frekuensi Penyewaan PS</h4>
+    <canvas id="chartFrekuensi" height="100" class="mb-5"></canvas>
+
+  </div>
+
+  <!-- Script -->
+    <script>
+        // Harga per jam
+        const hargaPerJam = {
+        PS3: 5000,
+        PS4: 7000,
+        PS5: 10000
+        };
+
+        function logout() {
+        localStorage.removeItem("isAdminLoggedIn");
+        window.location.href = "../index.html";
+        }
+
+        if (!localStorage.getItem("units")) {
+        localStorage.setItem("units", JSON.stringify({
+            ps3: { total: 5 },
+            ps4: { total: 7 },
+            ps5: { total: 4 }
+        }));
+        }
+
+        function getTodayDate() {
+        return new Date().toISOString().split("T")[0];
+        }
+
+        function hitungDisewaDanTampilkan() {
+        const unitData = JSON.parse(localStorage.getItem("units"));
+        const bookings = JSON.parse(localStorage.getItem("bookingDataList") || "[]");
+        const hariIni = getTodayDate();
+        const disewaCount = { ps3: 0, ps4: 0, ps5: 0 };
+
+        bookings.forEach(b => {
+            if (b.date === hariIni) {
+            const type = b.type.toLowerCase();
+            if (disewaCount[type] !== undefined) disewaCount[type]++;
+            }
+        });
+
+        ["ps3", "ps4", "ps5"].forEach(id => {
+            const total = unitData[id].total;
+            const disewa = disewaCount[id];
+            const tersedia = total - disewa;
+            document.getElementById(`total-${id}`).textContent = total;
+            document.getElementById(`sewa-${id}`).textContent = disewa;
+            document.getElementById(`sisa-${id}`).textContent = tersedia;
+        });
+        }
+
+        function ubahUnit(consoleId, delta) {
+        const units = JSON.parse(localStorage.getItem("units"));
+        if (!units[consoleId]) return;
+        const newTotal = units[consoleId].total + delta;
+        if (newTotal < 0) return;
+        units[consoleId].total = newTotal;
+        localStorage.setItem("units", JSON.stringify(units));
+        hitungDisewaDanTampilkan();
+        }
+
+        function simpanUnit(id) {
+        alert("Unit berhasil diperbarui!");
+        }
+
+        function updateStatus(index, status) {
+        const bookings = JSON.parse(localStorage.getItem("adminBookings")) || [];
+        if (bookings[index]) {
+            bookings[index].status = status;
+            localStorage.setItem("adminBookings", JSON.stringify(bookings));
+            loadBookings();
+        }
+        }
+        function hapusBooking(index) {
+            if (!confirm("Yakin ingin menghapus booking ini?")) return;
+            const bookings = JSON.parse(localStorage.getItem("adminBookings")) || [];
+            bookings.splice(index, 1); // hapus berdasarkan indeks
+            localStorage.setItem("adminBookings", JSON.stringify(bookings));
+            loadBookings(); // refresh tabel dan ringkasan
+            hitungDisewaDanTampilkan(); // refresh jumlah disewa
+        }
+
+
+        function loadBookings() {
+        const bookings = JSON.parse(localStorage.getItem("adminBookings")) || [];
+        const tbody = document.getElementById("bookingBody");
+        tbody.innerHTML = "";
+
+        let countPS3 = 0, countPS4 = 0, countPS5 = 0;
+
+        bookings.forEach((booking, index) => {
+            if (booking.jenis === "PS3") countPS3++;
+            if (booking.jenis === "PS4") countPS4++;
+            if (booking.jenis === "PS5") countPS5++;
+
+            const durasi = parseInt(booking.durasi);
+            const harga = hargaPerJam[booking.jenis] * durasi;
+
+            const row = document.createElement("tr");
+            row.innerHTML = `
+            <td>${booking.name}</td>
+            <td>${booking.nohp}</td>
+            <td>${booking.date}</td>
+            <td>${booking.jenis}</td>
+            <td>${booking.mulai}</td>
+            <td>${booking.akhir}</td>
+            <td>${durasi} Jam</td>
+            <td>Rp ${harga.toLocaleString('id-ID')}</td>
+            <td><span class="badge ${booking.status === 'Aktif' ? 'bg-success' : 'bg-secondary'}">${booking.status}</span></td>
+            <td>
+                <button class="btn btn-sm btn-outline-success" onclick="updateStatus(${index}, 'Selesai')">Selesai</button>
+                <button class="btn btn-sm btn-outline-danger" onclick="updateStatus(${index}, 'Dibatalkan')">Batalkan</button>
+                <button class="btn btn-sm btn-outline-dark" onclick="hapusBooking(${index})">Hapus</button>
+            </td>
+            `;
+
+            tbody.appendChild(row);
+        });
+
+        renderSummary(bookings.length, countPS3, countPS4, countPS5);
+        }
+
+        function renderSummary(total, ps3, ps4, ps5) {
+        document.getElementById("summary").innerHTML = `
+            <div class="col-md-3 mb-3"><div class="card bg-primary p-3">Total Booking Hari Ini<br><strong>${total}</strong></div></div>
+            <div class="col-md-3 mb-3"><div class="card bg-info p-3">PS3 Disewa<br><strong>${ps3}</strong></div></div>
+            <div class="col-md-3 mb-3"><div class="card bg-info p-3">PS4 Disewa<br><strong>${ps4}</strong></div></div>
+            <div class="col-md-3 mb-3"><div class="card bg-info p-3">PS5 Disewa<br><strong>${ps5}</strong></div></div>
+        `;
+        }
+
+        function filterBooking() {
+        const nama = document.getElementById('searchNama').value.toLowerCase();
+        const jenis = document.getElementById('filterJenis').value;
+        const tanggal = document.getElementById('filterTanggal').value;
+        const rows = document.querySelectorAll('#bookingTable tbody tr');
+
+        rows.forEach(row => {
+            const namaCell = row.cells[0].textContent.toLowerCase();
+            const jenisCell = row.cells[3].textContent;
+            const tanggalCell = row.cells[2].textContent;
+            const matchNama = namaCell.includes(nama);
+            const matchJenis = !jenis || jenisCell === jenis;
+            const matchTanggal = !tanggal || tanggalCell === tanggal;
+            row.style.display = (matchNama && matchJenis && matchTanggal) ? '' : 'none';
+        });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+        loadBookings();
+        hitungDisewaDanTampilkan();
+        generatePendapatanChart();
+        generateFrekuensiChart();
+        document.getElementById('searchNama').addEventListener('input', filterBooking);
+        document.getElementById('filterJenis').addEventListener('change', filterBooking);
+        document.getElementById('filterTanggal').addEventListener('change', filterBooking);
+        });
+
+        function generatePendapatanChart() {
+    const bookings = JSON.parse(localStorage.getItem("adminBookings")) || [];
+    const pendapatanPerTanggal = {};
+
+    bookings.forEach(booking => {
+        const tanggal = booking.date;
+        const jenis = booking.jenis;
+        const durasi = parseInt(booking.durasi);
+        const harga = hargaPerJam[jenis] * durasi;
+
+        if (!pendapatanPerTanggal[tanggal]) {
+        pendapatanPerTanggal[tanggal] = 0;
+        }
+        pendapatanPerTanggal[tanggal] += harga;
+    });
+
+    const labels = Object.keys(pendapatanPerTanggal).sort(); // tanggal-tanggal
+    const data = labels.map(tgl => pendapatanPerTanggal[tgl]);
+
+    const ctx = document.getElementById('chartPendapatan').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+        labels: labels,
+        datasets: [{
+            label: 'Pendapatan (Rp)',
+            data: data,
+            borderColor: '#007bff',
+            backgroundColor: 'rgba(0,123,255,0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+        },
+        options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'top' },
+            title: {
+            display: true,
+            text: 'Pendapatan Harian (Dari Tabel Booking)'
+            }
+        }
+        }
+    });
+        }
+        function generateFrekuensiChart() {
+        const bookings = JSON.parse(localStorage.getItem("adminBookings")) || [];
+        let countPS3 = 0, countPS4 = 0, countPS5 = 0;
+
+        bookings.forEach(booking => {
+            if (booking.jenis === "PS3") countPS3++;
+            if (booking.jenis === "PS4") countPS4++;
+            if (booking.jenis === "PS5") countPS5++;
+        });
+
+        const ctx = document.getElementById('chartFrekuensi').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+            labels: ['PS3', 'PS4', 'PS5'],
+            datasets: [{
+                label: 'Jumlah Disewa',
+                data: [countPS3, countPS4, countPS5],
+                backgroundColor: ['#007bff', '#28a745', '#ffc107']
+            }]
+            },
+            options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                title: {
+                display: true,
+                text: 'Frekuensi Penyewaan PS (Dari Tabel Booking)'
+                }
+            }
+            }
+        });
+        }
+    </script>
+</body>
+</html>

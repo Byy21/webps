@@ -1,0 +1,134 @@
+body {
+  margin: 0;
+  font-family: 'Orbitron', sans-serif;
+  background: radial-gradient(circle at top, #000428, #004e92);
+  color: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.glow-background {
+  position: absolute;
+  width: 120%;
+  height: 120%;
+  background: radial-gradient(ellipse at center, rgba(0,255,255,0.15), transparent);
+  animation: glowMove 8s infinite ease-in-out alternate;
+  z-index: 0;
+}
+
+@keyframes glowMove {
+  0% {
+    transform: translate(-10%, -10%);
+  }
+  100% {
+    transform: translate(10%, 10%);
+  }
+}
+
+.invoice-container {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  border: 2px solid rgba(0, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 30px 40px;
+  width: 90%;
+  max-width: 600px;
+  z-index: 1;
+  box-shadow: 0 0 25px rgba(0,255,255,0.25);
+  animation: fadeIn 1s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.title {
+  text-align: center;
+  color: #00ffe7;
+  font-size: 28px;
+  margin-bottom: 20px;
+  text-shadow: 0 0 10px #00ffe7;
+}
+
+.invoice-info p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.glow-text {
+  color: #00ffe7;
+  text-shadow: 0 0 8px #00ffe7;
+}
+
+.invoice-table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+}
+
+.invoice-table th,
+.invoice-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: left;
+}
+
+.invoice-table thead {
+  background: rgba(0, 255, 255, 0.1);
+  color: #00ffe7;
+}
+
+.invoice-table tfoot td {
+  font-size: 16px;
+  font-weight: bold;
+  color: #00ffe7;
+}
+
+.status {
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.paid {
+  color: lime;
+  font-weight: bold;
+  text-shadow: 0 0 5px lime;
+}
+
+.button-area {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.btn {
+  padding: 12px 24px;
+  margin: 5px;
+  border: none;
+  background: #00ffe7;
+  color: #1c1e22;
+  font-weight: bold;
+  border-radius: 50px;
+  text-decoration: none;
+  box-shadow: 0 0 15px #00ffe7;
+  transition: 0.3s ease-in-out;
+}
+
+.btn:hover {
+  background: #00b3a4;
+  box-shadow: 0 0 20px #00ffe7;
+}
+
+.btn.secondary {
+  background: #333;
+  color: #fff;
+  box-shadow: 0 0 10px #777;
+}
+
+.btn.secondary:hover {
+  background: #555;
+}

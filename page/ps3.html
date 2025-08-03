@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PS3 Controller Selection</title>
+  <link rel="stylesheet" href="../css/ps3.css">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="header">
+    <h1>PlayStation 3</h1>
+    </header>
+</br>
+</br>
+  <section class="ps3-section">
+    <h2>Choose Your PlayStation</h2>
+    <div class="controller-container">
+      <div class="controller" onclick="redirectToPayment(1)">
+        <img src="../Foto/ps3.png" alt="Controller 1">
+        <p>Controller 1</p>
+        <button>BOOKING</button>
+      </div>
+      <div class="controller" onclick="redirectToPayment(2)">
+        <img src="../Foto/ps3.png" alt="Controller 2">
+        <p>Controller 2</p>
+        <button>BOOKING</button>
+      </div>
+      <div class="controller" onclick="redirectToPayment(3)">
+        <img src="../Foto/ps3.png" alt="Controller 3">
+        <p>Controller 3</p>
+        <button>BOOKING</button>
+      </div>
+      <div class="controller" onclick="redirectToPayment(4)">
+        <img src="../Foto/ps3.png" alt="Controller 4">
+        <p>Controller 4</p>
+        <button>BOOKING</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function redirectToPayment(controllerNumber) {
+      let bookingData = JSON.parse(localStorage.getItem('bookingData'));
+      if (bookingData) {
+        bookingData.controllerNumber = controllerNumber;
+        localStorage.setItem('bookingData', JSON.stringify(bookingData));
+        window.location.href = 'pembayaran.html';
+      } else {
+        alert('Data booking tidak ditemukan, silakan isi form booking terlebih dahulu.');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Form Booking</title>
+  <link rel="stylesheet" href="../css/booking.css">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="header">
+    <h1>GOKILZONE - Booking</h1>
+  </header>
+
+  <div class="form-container">
+    <h2>Form Booking</h2>
+    <form id="bookingForm">
+      <input type="text" id="name" placeholder="Nama Lengkap" required>
+      <input type="text" id="nohp" placeholder="Nomor HP" required>
+      <input type="date" id="date" required>
+
+      <h3>Pilih Durasi Waktu</h3>
+      <select id="jamMulai" required></select>
+      <select id="jamAkhir" required></select>
+      <p id="hasilDurasi"></p>
+
+      <div class="console-selection">
+        <div class="card">
+          <img src="../Foto/ps3.png" alt="PS3">
+          <h4>PS 3</h4>
+          <button type="button" onclick="submitForm('PS3')">Booking PS3</button>
+        </div>
+        <div class="card">
+          <img src="../Foto/os4-removebg-preview.png" alt="PS4">
+          <h4>PS 4</h4>
+          <button type="button" onclick="submitForm('PS4')">Booking PS4</button>
+        </div>
+        <div class="card">
+          <img src="../Foto/ps5-removebg-preview.png" alt="PS5">
+          <h4>PS 5</h4>
+          <button type="button" onclick="submitForm('PS5')">Booking PS5</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const jamMulai = document.getElementById("jamMulai");
+      const jamAkhir = document.getElementById("jamAkhir");
+
+      for (let i = 0; i < 24; i++) {
+        const jam = i.toString().padStart(2, '0') + ":00";
+        jamMulai.innerHTML += `<option value="${i}">${jam}</option>`;
+        jamAkhir.innerHTML += `<option value="${i}">${jam}</option>`;
+      }
+    });
+
+    function submitForm(psType) {
+      const name = document.getElementById("name").value;
+      const nohp = document.getElementById("nohp").value;
+      const date = document.getElementById("date").value;
+      const mulai = document.getElementById("jamMulai").value;
+      const akhir = document.getElementById("jamAkhir").value;
+
+      if (!name || !nohp || !date || !mulai || !akhir) {
+        alert("Semua data harus diisi!");
+        return;
+      }
+
+      const durasi = (parseInt(akhir) - parseInt(mulai) + 24) % 24 || 1;
+
+      const booking = {
+        name,
+        nohp,
+        date,
+        mulai,
+        akhir,
+        durasi,
+        jenis: psType,
+        status: "Aktif"
+      };
+
+      // Ambil data sebelumnya dari localStorage
+      const bookings = JSON.parse(localStorage.getItem("adminBookings")) || [];
+
+      // Tambahkan data baru
+      bookings.push(booking);
+
+      // Simpan kembali ke localStorage
+      localStorage.setItem("adminBookings", JSON.stringify(bookings));
+
+      // Arahkan ke halaman sesuai jenis PS
+      window.location.href = psType.toLowerCase() + ".html";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Halaman Pembayaran</title>
+  <link rel="stylesheet" href="../css/pembayaran.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <h2>Ringkasan Pesanan</h2>
+    <div class="order-summary">
+      <div class="order-item" id="orderSummary">
+        Memuat data...
+      </div>
+    </div>
+
+    <h2>Metode Pembayaran</h2>
+    <form id="paymentForm">
+      <div class="payment-method">
+        <input type="radio" id="bank-transfer" name="payment-method" value="bank-transfer" checked>
+        <label for="bank-transfer">Transfer Bank</label>
+
+        <div class="payment-details bank-transfer">
+          <select name="bank-name" required>
+            <option value="" disabled selected>Pilih Bank</option>
+            <option value="bca">BCA</option>
+            <option value="bni">BNI</option>
+            <option value="bri">BRI</option>
+            <option value="mandiri">Mandiri</option>
+          </select>
+          
+          <input type="text" value="9359772509" readonly>
+          <input type="text" value="JAFJKIUQHA" readonly>
+        </div>
+      </div>
+
+      <button type="submit">Bayar Sekarang</button>
+    </form>
+  </div>
+
+  <script>
+  const hargaPerJam = {
+    PS3: 5000,
+    PS4: 7000,
+    PS5: 10000
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const bookings = JSON.parse(localStorage.getItem("adminBookings") || "[]");
+    const orderSummary = document.getElementById("orderSummary");
+
+    if (bookings.length === 0) {
+      orderSummary.innerHTML = "Belum ada data booking.";
+      return;
+    }
+
+    const lastBooking = bookings[bookings.length - 1];
+    const durasi = parseInt(lastBooking.durasi);
+    const totalHarga = hargaPerJam[lastBooking.jenis] * durasi;
+
+    // Simpan data ke invoiceData (format konsisten)
+    localStorage.setItem("invoiceData", JSON.stringify({
+      name: lastBooking.name,
+      console: lastBooking.jenis,  // jenis PS
+      duration: durasi,
+      price: totalHarga,
+      date: new Date().toISOString()
+    }));
+
+    // Tampilkan ringkasan
+    orderSummary.innerHTML = `
+      <span class="item-name">Nama: ${lastBooking.name}</span><br>
+      <span class="item-name">Jenis PS: ${lastBooking.jenis}</span><br>
+      <span class="item-name">Durasi: ${durasi} Jam</span><br>
+      <span class="item-price">Total Harga: Rp ${totalHarga.toLocaleString('id-ID')}</span>
+    `;
+  });
+
+  // Submit pembayaran
+  document.getElementById("paymentForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    window.location.href = "selesai.html"; // Akan lanjut ke invoice.html dari selesai.html
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Invoice</title>
+  <link rel="stylesheet" href="../css/invoice.css">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap" rel="stylesheet"/>
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="invoice-container">
+    <h1 class="title"><i class="fas fa-receipt"></i> INVOICE</h1>
+
+    <div class="invoice-info">
+      <p><strong>Nama:</strong> <span id="nama"></span></p>
+      <p><strong>Tanggal:</strong> <span id="tanggal"></span></p>
+      <p><strong>ID Transaksi:</strong> <span id="id-transaksi" class="glow-text"></span></p>
+    </div>
+
+    <table class="invoice-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Durasi</th>
+          <th>Harga</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td id="item"></td>
+          <td id="durasi"></td>
+          <td id="harga"></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">Total</td>
+          <td><strong id="total"></strong></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="status">
+      <p>Status: <span class="paid">✓ SUDAH DIBAYAR</span></p>
+    </div>
+
+    <div class="button-area">
+      <a href="../index.html" class="btn">🔙 Kembali</a>
+      <a href="#" onclick="window.print()" class="btn secondary">🖨️ Cetak</a>
+    </div>
+  </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const booking = JSON.parse(localStorage.getItem("invoiceData"));
+
+    if (!booking) {
+      alert("Data invoice tidak ditemukan.");
+      return;
+    }
+
+    const tanggal = new Date(booking.date).toLocaleDateString("id-ID", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric"
+    });
+
+    const transaksiID = "#PS" + Math.floor(100000 + Math.random() * 900000);
+
+    document.getElementById("nama").textContent = booking.name || "-";
+    document.getElementById("tanggal").textContent = tanggal;
+    document.getElementById("id-transaksi").textContent = transaksiID;
+
+    // ✅ Tampilkan info dengan data yang benar
+    document.getElementById("item").textContent = "Sewa " + (booking.console || "-");
+    document.getElementById("durasi").textContent = booking.duration + " Jam";
+    document.getElementById("harga").textContent = "Rp " + booking.price.toLocaleString("id-ID");
+    document.getElementById("total").textContent = "Rp " + booking.price.toLocaleString("id-ID");
+  });
+</script>
+
+</body>
+</html>

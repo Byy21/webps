@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PS4 Controller Selection</title>
+  <link rel="stylesheet" href="../css/ps4.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="header">
+    <h1>PlayStation 4</h1>
+  </header>
+
+  <section class="ps4-section">
+    <h2>Choose Your PlayStation</h2>
+    <div class="controller-container" id="controllerContainer">
+      <!-- Controller akan dimuat otomatis di sini -->
+    </div>
+  </section>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const unitData = JSON.parse(localStorage.getItem("units")) || {};
+      const totalPS4 = unitData.ps4 ? unitData.ps4.total : 0;
+
+      const container = document.getElementById("controllerContainer");
+      container.innerHTML = "";
+
+      if (totalPS4 === 0) {
+        container.innerHTML = "<p style='color:red;'>Maaf, semua unit PS4 sedang tidak tersedia.</p>";
+        return;
+      }
+
+      for (let i = 1; i <= totalPS4; i++) {
+        const controller = document.createElement("div");
+        controller.className = "controller";
+        controller.innerHTML = `
+          <img src="../Foto/os4-removebg-preview.png" alt="Controller ${i}">
+          <p>${i}</p>
+          <button onclick="redirectToPayment(${i})">BOOKING</button>
+        `;
+        container.appendChild(controller);
+      }
+    });
+
+    function redirectToPayment(controllerNumber) {
+      const bookingData = JSON.parse(localStorage.getItem('bookingData'));
+      if (bookingData) {
+        bookingData.controllerNumber = controllerNumber;
+        localStorage.setItem('bookingData', JSON.stringify(bookingData));
+        window.location.href = 'indexpembayaran.html';
+      } else {
+        alert('Data booking tidak ditemukan, silakan isi form booking terlebih dahulu.');
+      }
+    }
+  </script>
+</body>
+</html>

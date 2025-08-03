@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Admin</title>
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div class="login-container">
+    <h2>Login Admin Gokil Zone</h2>
+    <form onsubmit="return loginAdmin()">
+      <input type="text" id="username" placeholder="Username" required><br>
+      <input type="password" id="password" placeholder="Password" required><br>
+      <button type="submit">Masuk</button>
+    </form>
+    <p id="error-message" style="color: red;"></p>
+  </div>
+
+  <script src="../JS/login.js"></script>
+</body>
+</html>
